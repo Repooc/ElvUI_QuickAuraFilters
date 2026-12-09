@@ -5,6 +5,8 @@
 ## Version: 0.1.0
 ## RequiredDeps: ElvUI
 ## IconTexture: Interface\AddOns\ElvUI_QuickAuraFilters\Logo
+## X-Curse-Project-ID: 1862760
+## X-Wago-ID: vNAW2pKo
 
 Core.lua
 Presets.lua
