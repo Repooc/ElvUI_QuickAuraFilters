@@ -16,9 +16,15 @@ Write the subject for players: `fix(nameplates): restore missing crowd-control a
 
 Version tags use forms such as `0.1.0`, `v0.1.0`, or `0.2.0-beta.1`. Tag builds use changes since the previous reachable version tag; branch builds use changes since the latest reachable version tag. Without a previous tag, matching commits from the full history are included. Both checkouts fetch full history.
 
+## Package names
+
+Both workflows set ZIP filenames and upload labels to `ElvUI_QuickAuraFilters-{project-version}`. Packager's `-n` argument uses a colon to separate the filename template from the upload label template. Providing only the filename leaves the upload label at its default.
+
+A `0.1.0` tag produces `ElvUI_QuickAuraFilters-0.1.0.zip` and an `ElvUI_QuickAuraFilters-0.1.0` label. Later development builds use Git's tag-distance version, such as `ElvUI_QuickAuraFilters-0.1.0-3-gabcdef0`. Before any version tag exists, the version is the abbreviated commit SHA. Adding a version tag triggers the release workflow; it is a publishing action.
+
 ## GitHub configuration
 
-- `CF_API_KEY` secret: existing secret name, passed to packager as `CF_API_TOKEN`.
+- `CF_API_TOKEN` secret: CurseForge upload token. Workflows also accept the older `CF_API_KEY` secret name as a fallback.
 - `WAGO_API_TOKEN` secret: Wago upload token.
 - `DISCORD_COMMITS_WEBHOOK` secret: development notification webhook. If absent, notifications are skipped.
 - `ANNOUNCER_BOT_TOKEN` secret: release bot token. If absent, announcements are skipped.
