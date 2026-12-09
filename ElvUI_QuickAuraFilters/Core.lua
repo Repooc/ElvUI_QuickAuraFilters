@@ -5,6 +5,7 @@ Engine[1] = QAF
 
 local EP = LibStub('LibElvUIPlugin-1.0')
 local next = next
+local ipairs = ipairs
 local type = type
 local print = print
 
@@ -38,6 +39,16 @@ function QAF:MatchesPreset(filters, preset)
 	end
 
 	return true
+end
+
+function QAF:GetCurrentPreset(module, unit, auraType, reaction)
+	local filters = self:GetFilterDB(module, unit, auraType, reaction)
+	for _, key in ipairs(self.presetLists[auraType]) do
+		local preset = self.presets[key]
+		if (not preset.module or preset.module == module) and self:MatchesPreset(filters, preset) then
+			return key
+		end
+	end
 end
 
 function QAF:Print(message)

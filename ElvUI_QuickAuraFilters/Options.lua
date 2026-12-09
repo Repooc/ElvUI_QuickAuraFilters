@@ -63,6 +63,10 @@ function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order, un
 	local disabled = function() return not QAF:CanApply(module, unit, auraType, reaction) end
 	local group = ACH:Group(name, nil, order, nil, nil, nil, disabled)
 	group.args.description = ACH:Description('Replaces this section\'s filter groups. Undo available until reload.', 0, 'medium', nil, nil, nil, nil, 'full')
+	group.args.current = ACH:Description(function()
+		local key = QAF:GetCurrentPreset(module, unit, auraType, reaction)
+		return 'Current: |cffffd100'..(key and QAF.presets[key].name or 'Custom')..'|r'
+	end, 0.5, 'medium', nil, nil, nil, nil, 'full')
 
 	for index, key in ipairs(self.presetLists[auraType]) do
 		local preset = self.presets[key]
