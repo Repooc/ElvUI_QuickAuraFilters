@@ -63,3 +63,8 @@ $RECYCLE.BIN/
 
 # tests folder
 tests/
+
+# Generated build output
+/CHANGELOG.md
+/.release/
+__pycache__/
