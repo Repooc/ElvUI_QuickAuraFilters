@@ -17,7 +17,7 @@ jobs:
   release:
     runs-on: ubuntu-24.04
     env:
-      CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN || secrets.CF_API_KEY }}
       WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
       GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANNOUNCER_BOT_TOKEN: ${{ secrets.ANNOUNCER_BOT_TOKEN }}
@@ -37,6 +37,8 @@ jobs:
 
       - name: Package and publish
         uses: BigWigsMods/packager@master
+        with:
+          args: -n "{package-name}-{project-version}:{package-name}-{project-version}"
 
       - name: Save packages and changelog
         uses: actions/upload-artifact@v4
