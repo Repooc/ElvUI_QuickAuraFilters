@@ -5,8 +5,6 @@ import os
 from pathlib import Path
 import re
 import subprocess
-from urllib.parse import quote
-import uuid
 
 
 PREFIX = re.compile(r"^(feat|fix|perf)(?:\(([^)]+)\))?(!)?:\s+(.+)$")
@@ -53,27 +51,6 @@ def notes_from_subjects(subjects):
     return "\n\n".join(sections) or "Maintenance release."
 
 
-def discord_message(version, notes, release_url):
-    # Preserve whole lines and reserve room for links within Discord's content limit.
-    notes = notes.replace("@", "@\u200b")
-    lines = []
-    for line in notes.splitlines():
-        candidate = "\n".join([*lines, line])
-        if len(candidate.encode("utf-16-le")) // 2 > 1000:
-            lines.append("… Full changelog linked below.")
-            break
-        lines.append(line)
-    title = version.replace("@", "@\u200b")
-    return (
-        f"**Quick Aura Filters — {title}**\n\n"
-        + "\n".join(lines)
-        + f"\n\n[Full changelog & download](<{release_url}>)"
-        + "\n[CurseForge](<https://www.curseforge.com/wow/addons/quick-aura-filters-elvui-plugin>)"
-        + " • [Wago](<https://addons.wago.io/addons/quick-aura-filters-elvui-plugin>)"
-        + "\n[Help & community](<https://repoocreforged.dev/discord>)"
-        + " • [Support Repooc Reforged](<https://discord.com/servers/repooc-reforged-1162274244487561216>)"
-    )
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -95,15 +72,6 @@ def main():
     if summary:
         with open(summary, "a", encoding="utf-8") as handle:
             handle.write(args.output.read_text(encoding="utf-8"))
-    output = os.environ.get("GITHUB_OUTPUT")
-    if output and tagged:
-        repository = os.environ["GITHUB_REPOSITORY"]
-        server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
-        release_url = f"{server}/{repository}/releases/tag/{quote(tag, safe='')}"
-        content = discord_message(version, notes, release_url)
-        delimiter = uuid.uuid4().hex
-        with open(output, "a", encoding="utf-8") as handle:
-            handle.write(f"discord_content<<{delimiter}\n{content}\n{delimiter}\n")
     print(f"Generated {args.output} from {revision_range}")
 
 

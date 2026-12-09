@@ -56,16 +56,13 @@ class ChangelogTests(unittest.TestCase):
         self.assertNotIn("setup", notes)
         self.assertNotIn("unprefixed", notes)
 
-    def test_first_release_includes_history_and_emits_discord_output(self):
+    def test_first_release_includes_history(self):
         self.commit("feat: add filters")
         self.commit("docs: readme")
         self.git("tag", "v0.1.0")
         notes = self.generate("v0.1.0")
         self.assertIn("add filters", notes)
         self.assertNotIn("readme", notes)
-        output = (self.repo / "outputs").read_text(encoding="utf-8")
-        self.assertIn("discord_content<<", output)
-        self.assertIn("/releases/tag/v0.1.0", output)
 
     def test_previous_annotated_tag_excludes_old_changes(self):
         self.commit("feat: old feature")
@@ -98,14 +95,6 @@ class ChangelogTests(unittest.TestCase):
         self.commit("chore: update packaging")
         self.git("tag", "0.1.1")
         self.assertIn("Maintenance release.", self.generate("0.1.1"))
-
-    def test_discord_truncates_notes_and_neutralizes_mentions(self):
-        notes = "### Fixed\n" + "\n".join(["- @everyone " + "😀" * 60] * 50)
-        content = changelog.discord_message("0.2.0", notes, "https://github.com/Repooc/ElvUI_QuickAuraFilters/releases/tag/0.2.0")
-        self.assertLessEqual(len(content.encode("utf-16-le")) // 2, 2000)
-        self.assertNotIn("@everyone", content)
-        self.assertIn("Full changelog linked below", content)
-        self.assertIn("/releases/tag/0.2.0", content)
 
 
 if __name__ == "__main__":

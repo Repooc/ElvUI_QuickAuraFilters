@@ -22,6 +22,8 @@ jobs:
       GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANNOUNCER_BOT_TOKEN: ${{ secrets.ANNOUNCER_BOT_TOKEN }}
       DISCORD_NEWS_CHANNEL_ID: '1164433316976537620'
+      # Repository variable: embed (default) or v2. Applies to future announcements.
+      DISCORD_RELEASE_FORMAT: ${{ vars.DISCORD_RELEASE_FORMAT || 'embed' }}
     steps:
       - name: Checkout full history
         uses: actions/checkout@v4
@@ -31,8 +33,10 @@ jobs:
       - name: Check changelog generator
         run: python3 .github/scripts/test_changelog.py
 
+      - name: Check announcement sender
+        run: python3 .github/scripts/test_announce_release.py
+
       - name: Generate release notes
-        id: changelog
         run: python3 .github/scripts/changelog.py
 
       - name: Package and publish
@@ -52,8 +56,4 @@ jobs:
 
       - name: Announce release and crosspost
         if: ${{ env.ANNOUNCER_BOT_TOKEN != '' }}
-        uses: Crec0/announce-n-crosspost@v1
-        with:
-          bot-token: ${{ env.ANNOUNCER_BOT_TOKEN }}
-          channel: ${{ env.DISCORD_NEWS_CHANNEL_ID }}
-          content: ${{ steps.changelog.outputs.discord_content }}
+        run: python3 .github/scripts/announce_release.py

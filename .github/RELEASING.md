@@ -12,7 +12,7 @@ Both workflows generate `CHANGELOG.md` before packaging. The generated file is i
 | Any accepted prefix with `(internal)` scope | Omitted |
 | Other prefixes or no prefix | Omitted |
 
-Write the subject for players: `fix(nameplates): restore missing crowd-control auras`. Scopes and prefixes are removed from notes. `!` marks a breaking change. Merge subjects and duplicate notes are omitted. If nothing matches, notes say “Maintenance release.”
+Write the subject for players, for example `feat: quick aura filter presets`, so it reads naturally beneath “Added.” Scopes and prefixes are removed from notes. `!` marks a breaking change. Merge subjects and duplicate notes are omitted. If nothing matches, notes say “Maintenance release.”
 
 Version tags use forms such as `0.1.0`, `v0.1.0`, or `0.2.0-beta.1`. Tag builds use changes since the previous reachable version tag; branch builds use changes since the latest reachable version tag. Without a previous tag, matching commits from the full history are included. Both checkouts fetch full history.
 
@@ -31,10 +31,22 @@ A `0.1.0` tag produces `ElvUI_QuickAuraFilters-0.1.0.zip` and an `ElvUI_QuickAur
 - `GITHUB_TOKEN`: provided by Actions; release workflow grants it `contents: write` and passes it to packager as `GH_API_TOKEN`.
 - The addon TOC configures CurseForge project `1862760` and Wago project `vNAW2pKo`. Uploads also require the corresponding API secrets. Store upload credentials only in secrets.
 
-Release announcements use news channel `1164433316976537620`. The bot needs permission to send and publish messages there. Release notes appear directly in the message; lengthy notes are shortened with a link to the full GitHub release. Development notifications keep the Repooc Reforged community banner and all pushed commit details, including internal commits; only player-facing changelogs are filtered.
+Release announcements use news channel `1164433316976537620`. The bot needs permission to view the channel, send messages, embed links, and publish its messages there. The Python sender supports a standard embed and Components V2, using the same title, changelog, addon-page/community links, banner, and release date. It then publishes the posted message to following channels. Lengthy notes are shortened with a link to the full GitHub release. Development notifications keep the Repooc Reforged community banner and all pushed commit details, including internal commits; only player-facing changelogs are filtered.
+
+### Announcement format
+
+Set the GitHub Actions repository variable `DISCORD_RELEASE_FORMAT` to `embed` or `v2`. If unset, standard `embed` is used. Change it back to `embed` to revert future announcements without editing code. V2 uses a green container, text sections, link buttons, separators, and the community banner. It cannot use the traditional `content` or `embeds` fields.
+
+The send step builds and posts the selected format directly; no preview JSON file or dry-run is required. For an optional local preview, use `--format embed --dry-run` or `--format v2 --dry-run` and redirect the output to a JSON file for importing into message.style. The workflow does not generate or upload these previews.
+
+V2 publishing still needs a live end-to-end test. There is no automatic resend in another format if publishing fails, because the first message may already exist. Switching formats applies to future messages; it does not convert existing Discord posts.
+
+If posting succeeds but publishing fails, the script reports the posted message ID. Publish that message manually or run `python .github/scripts/announce_release.py --message-id MESSAGE_ID` with the same bot/channel environment variables to retry publishing without sending a duplicate announcement. Rerunning the entire release job can post again.
 
 The copied Netlify deployment step and Ratio Minimap Auras channel links have been removed. General help uses the Repooc Reforged Discord link.
 
 ## Local checks
 
 Run `python .github/scripts/test_changelog.py` for isolated Git history tests. Run `python .github/scripts/changelog.py` to preview development notes without packaging, uploading, or sending Discord messages. Workflows and uploads still require an actual Actions run after secrets are configured.
+
+Run `python .github/scripts/test_announce_release.py` for embed and mocked send/publish tests. To inspect the JSON payload without a token or network calls, set `GITHUB_REF_NAME` and `GITHUB_REPOSITORY`, then run `python .github/scripts/announce_release.py --dry-run --changelog PATH_TO_CHANGELOG`.
