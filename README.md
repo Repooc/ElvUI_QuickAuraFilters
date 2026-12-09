@@ -43,4 +43,4 @@ These presets configure aura selection only. They do not change your nameplate l
 
 Find setup shortcuts and addon links under **Repooc Reforged Plugins → Quick Aura Filters** in ElvUI options.
 
-[Join Repooc Reforged Discord](https://repoocreforged.dev/discord) · [Report an issue](https://github.com/Repooc/quick-aura-filters-elvui-plugin/issues)
+[Join Repooc Reforged Discord](https://repoocreforged.dev/discord) · [Report an issue](https://github.com/Repooc/ElvUI_QuickAuraFilters/issues)
