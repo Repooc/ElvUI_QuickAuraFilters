@@ -2,7 +2,7 @@
 ## Title: |cff1784d1ElvUI|r |cff00FF98Quick Aura|r |cffA330C9Filters|r
 ## Notes: Quick filter setups for ElvUI unitframe and nameplate auras on Retail and Forever.
 ## Author: Repooc
-## Version: 0.1.0
+## Version: 0.1.1
 ## RequiredDeps: ElvUI
 ## IconTexture: Interface\AddOns\ElvUI_QuickAuraFilters\Logo
 ## X-Curse-Project-ID: 1862760
