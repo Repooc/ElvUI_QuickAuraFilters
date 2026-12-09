@@ -6,8 +6,13 @@ Engine[1] = QAF
 local EP = LibStub('LibElvUIPlugin-1.0')
 local next = next
 local type = type
+local print = print
 
 QAF.previous = setmetatable({}, { __mode = 'k' })
+
+function QAF:Print(message)
+	print('|cff00FF98Quick Aura|r |cffA330C9Filters|r: '..message)
+end
 
 function QAF:GetFilterDB(module, unit, auraType, reaction, defaults)
 	local root = defaults and P or E.db
