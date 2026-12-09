@@ -4,6 +4,13 @@ local QAF = Engine[1]
 
 local ipairs = ipairs
 local next = next
+local type = type
+local concat = table.concat
+
+local function PrintResult(action, context)
+	local separator = ' '..(E.media.hexvaluecolor or '|cff00b3ff')..'>|r |cffffffff'
+	QAF:Print(action..' |cffffffff'..concat(context, separator)..'|r.')
+end
 
 local candidateLabels = {
 	{ 'isStealable', 'Stealable' },
@@ -48,8 +55,11 @@ local plateUnits = {
 	enemyNPCGroup = 'ENEMY_NPC'
 }
 
-function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order)
+function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order, unitName)
 	local ACH = E.Libs.ACH
+	local section = type(name) == 'function' and name() or name
+	local frame = type(unitName) == 'function' and unitName() or unitName or unit
+	local context = { module == 'unitframe' and 'UnitFrames' or 'Nameplates', frame, section }
 	local disabled = function() return not QAF:CanApply(module, unit, auraType, reaction) end
 	local group = ACH:Group(name, nil, order, nil, nil, nil, disabled)
 	group.args.description = ACH:Description('Replaces this section\'s filter groups. Undo available until reload.', 0, 'medium', nil, nil, nil, nil, 'full')
@@ -57,13 +67,25 @@ function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order)
 	for index, key in ipairs(self.presetLists[auraType]) do
 		local preset = self.presets[key]
 		if not preset.module or preset.module == module then
-			group.args[key] = ACH:Execute(preset.name, GetPresetDescription(preset), index, function() QAF:ApplyPreset(module, unit, auraType, reaction, key) end)
+			group.args[key] = ACH:Execute(preset.name, GetPresetDescription(preset), index, function()
+				if QAF:ApplyPreset(module, unit, auraType, reaction, key) then
+					PrintResult('Applied |cffffd100'..preset.name..'|r to', context)
+				end
+			end)
 		end
 	end
 
 	group.args.spacer = ACH:Description(' ', 19, 'medium', nil, nil, nil, nil, 'full')
-	group.args.defaults = ACH:Execute('ElvUI Defaults', 'Restore only this section\'s filter groups to ElvUI defaults.', 20, function() QAF:RestoreFilters(module, unit, auraType, reaction) end)
-	group.args.undo = ACH:Execute('Undo', 'Restore the filters from before the last quick setup or defaults action in this section. Available until reload.', 21, function() QAF:RestoreFilters(module, unit, auraType, reaction, true) end, nil, nil, nil, nil, nil, function()
+	group.args.defaults = ACH:Execute('ElvUI Defaults', 'Restore only this section\'s filter groups to ElvUI defaults.', 20, function()
+		if QAF:RestoreFilters(module, unit, auraType, reaction) then
+			PrintResult('Restored ElvUI defaults for', context)
+		end
+	end)
+	group.args.undo = ACH:Execute('Undo', 'Restore the filters from before the last quick setup or defaults action in this section. Available until reload.', 21, function()
+		if QAF:RestoreFilters(module, unit, auraType, reaction, true) then
+			PrintResult('Undid last setup for', context)
+		end
+	end, nil, nil, nil, nil, nil, function()
 		local filters = QAF:GetFilterDB(module, unit, auraType, reaction)
 		return disabled() or not (filters and QAF.previous[filters])
 	end)
@@ -71,7 +93,7 @@ function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order)
 	return group
 end
 
-function QAF:AddQuickFilters(parent, module, unit)
+function QAF:AddQuickFilters(parent, module, unit, unitName)
 	local ACH = E.Libs.ACH
 	local group = ACH:Group('Quick Filters', nil, 9, 'tree')
 	group.args.description = ACH:Description('Apply a filter setup to this frame. Hover for details.', 0, 'medium', nil, nil, nil, nil, 'full')
@@ -79,17 +101,17 @@ function QAF:AddQuickFilters(parent, module, unit)
 	for index, auraType in ipairs(auraTypes) do
 		local options = parent.args[auraType]
 		if options and self:GetFilterDB(module, unit, auraType) then
-			group.args[auraType] = self:GetSectionOptions(module, unit, auraType, nil, options.name, index)
+			group.args[auraType] = self:GetSectionOptions(module, unit, auraType, nil, options.name, index, unitName)
 		end
 	end
 
 	local bars = parent.args.aurabar
 	if bars then
 		if self:GetFilterDB(module, unit, 'aurabar', 'friendlyFilter') then
-			group.args.friendlyBars = self:GetSectionOptions(module, unit, 'aurabar', 'friendlyFilter', 'Aura Bars: Friendly', 4)
+			group.args.friendlyBars = self:GetSectionOptions(module, unit, 'aurabar', 'friendlyFilter', 'Aura Bars: Friendly', 4, unitName)
 		end
 		if self:GetFilterDB(module, unit, 'aurabar', 'enemyFilter') then
-			group.args.enemyBars = self:GetSectionOptions(module, unit, 'aurabar', 'enemyFilter', 'Aura Bars: Enemy', 5)
+			group.args.enemyBars = self:GetSectionOptions(module, unit, 'aurabar', 'enemyFilter', 'Aura Bars: Enemy', 5, unitName)
 		end
 	end
 
@@ -108,7 +130,7 @@ function QAF:InsertOptions()
 				for unit, options in next, units.args do
 					local auras = options.args and options.args.auraGroup
 					if auras then
-						self:AddQuickFilters(auras, 'unitframe', unit)
+						self:AddQuickFilters(auras, 'unitframe', unit, options.name)
 					end
 				end
 			end
@@ -121,7 +143,7 @@ function QAF:InsertOptions()
 			local options = nameplates.args[key]
 			local auras = options and options.args.aurasGroup
 			if auras then
-				self:AddQuickFilters(auras, 'nameplates', unit)
+				self:AddQuickFilters(auras, 'nameplates', unit, options.name)
 			end
 		end
 	end

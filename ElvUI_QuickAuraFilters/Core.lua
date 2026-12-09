@@ -85,6 +85,7 @@ function QAF:ApplyPreset(module, unit, auraType, reaction, presetKey)
 	end
 
 	self:Refresh(module)
+	return true
 end
 
 function QAF:RestoreFilters(module, unit, auraType, reaction, undo)
@@ -112,6 +113,7 @@ function QAF:RestoreFilters(module, unit, auraType, reaction, undo)
 	E:CopyTable(filters, source)
 
 	self:Refresh(module)
+	return true
 end
 
 function QAF:Initialize()
