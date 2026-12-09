@@ -1,0 +1,57 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - '[0-9]*'
+      - 'v[0-9]*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_KEY }}
+      WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+      GH_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANNOUNCER_BOT_TOKEN: ${{ secrets.ANNOUNCER_BOT_TOKEN }}
+      DISCORD_NEWS_CHANNEL_ID: '1164433316976537620'
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changelog generator
+        run: python3 .github/scripts/test_changelog.py
+
+      - name: Generate release notes
+        id: changelog
+        run: python3 .github/scripts/changelog.py
+
+      - name: Package and publish
+        uses: BigWigsMods/packager@master
+
+      - name: Save packages and changelog
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ github.sha }}
+          path: |
+            .release/*.zip
+            CHANGELOG.md
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Announce release and crosspost
+        if: ${{ env.ANNOUNCER_BOT_TOKEN != '' }}
+        uses: Crec0/announce-n-crosspost@v1
+        with:
+          bot-token: ${{ env.ANNOUNCER_BOT_TOKEN }}
+          channel: ${{ env.DISCORD_NEWS_CHANNEL_ID }}
+          content: ${{ steps.changelog.outputs.discord_content }}
