@@ -10,6 +10,36 @@ local print = print
 
 QAF.previous = setmetatable({}, { __mode = 'k' })
 
+local function MatchesGroup(current, setup, enabled)
+	if not current or not not current.enable ~= enabled then return false end
+	if not enabled then return true end -- Disabled groups do not affect selection.
+	if (current.filter or ''):gsub('||', '|') ~= (setup.filter or ''):gsub('||', '|') then return false end
+	if (current.maxDuration or 0) ~= (setup.maxDuration or 0) then return false end
+	if not not current.useAllowlist ~= not not setup.useAllowlist then return false end
+	if not not current.useBlocklist ~= not not setup.useBlocklist then return false end
+	if setup.useAllowlist and current.allowList ~= (setup.allowList or E.AuraDefaults.allowList) then return false end
+	if setup.useBlocklist and current.blockList ~= (setup.blockList or E.AuraDefaults.blockList) then return false end
+
+	for key in next, E.AuraCandidates do
+		local value = current.candidates and current.candidates[key] or false
+		local expected = setup.candidates and setup.candidates[key] or false
+		if value ~= expected then return false end
+	end
+
+	return true
+end
+
+function QAF:MatchesPreset(filters, preset)
+	if not filters or #preset.filters > E.filterMax then return false end
+
+	for index = 1, E.filterMax do
+		local setup = preset.filters[index]
+		if not MatchesGroup(filters['group'..index], setup, setup ~= nil) then return false end
+	end
+
+	return true
+end
+
 function QAF:Print(message)
 	print('|cff00FF98Quick Aura|r |cffA330C9Filters|r: '..message)
 end
@@ -56,6 +86,7 @@ function QAF:ApplyPreset(module, unit, auraType, reaction, presetKey)
 	if preset.module and preset.module ~= module then return end
 
 	local filters = self:GetFilterDB(module, unit, auraType, reaction)
+	if self:MatchesPreset(filters, preset) then return false, 'unchanged' end
 	self.previous[filters] = E:CopyTable({}, filters)
 
 	for index = 1, E.filterMax do
@@ -99,6 +130,18 @@ function QAF:RestoreFilters(module, unit, auraType, reaction, undo)
 		source = self:GetFilterDB(module, unit, auraType, reaction, true)
 	end
 	if not source then return end
+	if not undo then
+		local unchanged = true
+		for index = 1, E.filterMax do
+			local name = 'group'..index
+			local setup = source[name]
+			if not MatchesGroup(filters[name], setup, setup and not not setup.enable or false) then
+				unchanged = false
+				break
+			end
+		end
+		if unchanged then return false, 'unchanged' end
+	end
 
 	if undo then
 		self.previous[filters] = nil

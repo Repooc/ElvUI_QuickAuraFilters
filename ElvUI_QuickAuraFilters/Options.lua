@@ -68,8 +68,11 @@ function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order, un
 		local preset = self.presets[key]
 		if not preset.module or preset.module == module then
 			group.args[key] = ACH:Execute(preset.name, GetPresetDescription(preset), index, function()
-				if QAF:ApplyPreset(module, unit, auraType, reaction, key) then
+				local applied, reason = QAF:ApplyPreset(module, unit, auraType, reaction, key)
+				if applied then
 					PrintResult('Applied |cffffd100'..preset.name..'|r to', context)
+				elseif reason == 'unchanged' then
+					PrintResult('Already applied |cffffd100'..preset.name..'|r to', context)
 				end
 			end)
 		end
@@ -77,8 +80,11 @@ function QAF:GetSectionOptions(module, unit, auraType, reaction, name, order, un
 
 	group.args.spacer = ACH:Description(' ', 19, 'medium', nil, nil, nil, nil, 'full')
 	group.args.defaults = ACH:Execute('ElvUI Defaults', 'Restore only this section\'s filter groups to ElvUI defaults.', 20, function()
-		if QAF:RestoreFilters(module, unit, auraType, reaction) then
+		local restored, reason = QAF:RestoreFilters(module, unit, auraType, reaction)
+		if restored then
 			PrintResult('Restored ElvUI defaults for', context)
+		elseif reason == 'unchanged' then
+			PrintResult('ElvUI defaults already applied to', context)
 		end
 	end)
 	group.args.undo = ACH:Execute('Undo', 'Restore the filters from before the last quick setup or defaults action in this section. Available until reload.', 21, function()
