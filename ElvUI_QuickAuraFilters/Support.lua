@@ -60,7 +60,7 @@ function QAF:InsertSupportOptions()
 
 	if rrp.args.qaf then return end
 
-	local page = ACH:Group(pluginTitle, nil, 7)
+	local page = ACH:Group(pluginTitle, nil, 6)
 	rrp.args.qaf = page
 	page.args.version = ACH:Header(pluginTitle..' — |cff99ff33'..(GetAddOnMetadata(addonName, 'Version') or '')..'|r', 0)
 	page.args.description = ACH:Description('Quick filter setups for ElvUI unitframes and nameplates.', 1, 'medium', nil, nil, nil, nil, 'full')
