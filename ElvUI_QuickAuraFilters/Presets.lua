@@ -5,8 +5,7 @@ QAF.presets = {
 	-- Nameplate selections supplied by plusmouse. Candidate 1 means exclude (gray).
 	blizzardBuffs = {
 		name = 'Blizzard Buffs',
-		desc = 'Two groups: non-important stealable buffs, then important buffs. Matches the supplied Blizzard nameplate filter selection; no duration or list restrictions.',
-		module = 'nameplates',
+		desc = 'Uses Blizzard\'s nameplate rules to show important and stealable buffs.',
 		filters = {
 			{ filter = 'HELPFUL||!IMPORTANT', candidates = { isStealable = true } },
 			{ filter = 'HELPFUL||IMPORTANT' }
@@ -14,16 +13,14 @@ QAF.presets = {
 	},
 	blizzardDebuffs = {
 		name = 'Blizzard Debuffs',
-		desc = 'One group: your non-crowd-control debuffs, including nameplate-only auras. Requires NP: Personal and excludes NP: All (gray). No duration or list restrictions.',
-		module = 'nameplates',
+		desc = 'Uses Blizzard\'s nameplate rules to show your debuffs except crowd control. Includes nameplate-only auras.',
 		filters = {
 			{ filter = 'HARMFUL||PLAYER||INCLUDE_NAME_PLATE_ONLY||!CROWD_CONTROL', candidates = { nameplateShowPersonal = true, nameplateShowAll = 1 } }
 		}
 	},
 	blizzardCC = {
 		name = 'Blizzard CC',
-		desc = 'Two groups: crowd-control debuffs, then other debuffs marked NP: All while excluding NP: Personal (gray). Keep separate from the Blizzard Debuffs selection. No duration or list restrictions.',
-		module = 'nameplates',
+		desc = 'Shows crowd control and other debuffs marked NP: All without NP: Personal. Use a separate section for Blizzard Debuffs.',
 		filters = {
 			{ filter = 'HARMFUL||CROWD_CONTROL' },
 			{ filter = 'HARMFUL||!CROWD_CONTROL', candidates = { nameplateShowAll = true, nameplateShowPersonal = 1 } }
@@ -42,9 +39,11 @@ QAF.presets = {
 	ownAuras = { name = 'My Buffs & Debuffs', desc = 'Two groups: your buffs and your debuffs. No duration limit.', filters = { { filter = 'HELPFUL||PLAYER' }, { filter = 'HARMFUL||PLAYER' } } }
 }
 
+local mixedAuras = { 'allBuffs', 'allDebuffs', 'allAuras', 'blizzardBuffs', 'blizzardDebuffs', 'blizzardCC', 'ownBuffs', 'ownDebuffs', 'ownAuras', 'shortBuffs', 'allowBuffs', 'healingBuffs', 'ownDebuffsNoCC', 'dispellableDebuffs' }
+
 QAF.presetLists = {
 	buffs = { 'allBuffs', 'blizzardBuffs', 'ownBuffs', 'shortBuffs', 'allowBuffs', 'healingBuffs' },
 	debuffs = { 'allDebuffs', 'blizzardDebuffs', 'blizzardCC', 'ownDebuffs', 'ownDebuffsNoCC', 'dispellableDebuffs' },
-	auras = { 'allBuffs', 'allDebuffs', 'allAuras', 'blizzardBuffs', 'blizzardDebuffs', 'blizzardCC', 'ownBuffs', 'ownDebuffs', 'ownAuras', 'shortBuffs', 'allowBuffs', 'healingBuffs', 'ownDebuffsNoCC', 'dispellableDebuffs' },
-	aurabar = { 'allBuffs', 'allDebuffs', 'allAuras', 'ownBuffs', 'ownDebuffs', 'ownAuras', 'shortBuffs', 'allowBuffs', 'healingBuffs', 'ownDebuffsNoCC', 'dispellableDebuffs' }
+	auras = mixedAuras,
+	aurabar = mixedAuras
 }

@@ -8,7 +8,7 @@ Quick Aura Filters makes ElvUI's aura filters easier to set up. Choose a ready-t
 
 - Show all buffs or debuffs, or only your own.
 - Choose presets for short-duration buffs, tracked HoTs and shields, Whitelist buffs, and debuffs your group can dispel.
-- Use Blizzard-style nameplate selections for buffs, debuffs, and crowd control.
+- Use Blizzard's nameplate filters for buffs, debuffs, and crowd control on both unitframes and nameplates.
 - Configure Buffs, Debuffs, Custom, and Aura Bars where supported, with separate Friendly and Enemy setups for Aura Bars.
 - Preview each preset's filter strings, duration limits, and active checkbox conditions in its tooltip.
 - Restore ElvUI's filter defaults or undo your last setup.
@@ -33,11 +33,11 @@ Each preset replaces the selected section's filter groups in your current ElvUI 
 
 Aura visibility still depends on Blizzard's aura system and your display settings. An **All Buffs** preset removes extra filter restrictions; it does not increase the number of icons your frame can display.
 
-## Blizzard-style nameplates
+## Blizzard nameplate presets
 
-To keep regular debuffs and crowd control separate, apply **Blizzard Debuffs** to the **Debuffs** section and **Blizzard CC** to **Custom**. Use **Blizzard Buffs** in the **Buffs** section.
+On a unitframe or nameplate, choose **Blizzard Buffs** under **Buffs**. To keep regular debuffs and crowd control separate, choose **Blizzard Debuffs** under **Debuffs** and **Blizzard CC** under **Custom**.
 
-These presets configure aura selection only. They do not change your nameplate layout or sorting. Blizzard CC also includes other debuffs Blizzard marks to show on all nameplates.
+All three presets are available under **Custom** and in both **Friendly** and **Enemy** Aura Bars where supported. They use the same nameplate rules on unitframes. **Blizzard CC** also includes other debuffs marked **NP: All** without **NP: Personal**.
 
 ## Help and support
 
